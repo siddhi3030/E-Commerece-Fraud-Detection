@@ -2,31 +2,26 @@
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:111827,50:1E3A8A,100:0F766E&height=120&section=header&text=PulseShield&fontSize=42&fontColor=ffffff&desc=Real-time%20ML-powered%20fraud%20detection%20for%20e-commerce%20transactions&descSize=15&descAlignY=72" alt="PulseShield header" />
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0F172A,55:1E3A8A,100:047857&height=130&section=header&text=PulseShield&fontSize=44&fontColor=ffffff&desc=Flask%20ML%20Service%20%2B%20Express%20API%20%2B%20MySQL%20%2B%20Realtime%20Dashboard&descSize=15&descAlignY=74" alt="PulseShield header" />
 
 <br/>
 
 <img src="https://img.shields.io/badge/Python-Flask-000000?style=for-the-badge&logo=flask&logoColor=white" />
+<img src="https://img.shields.io/badge/Pandas-Data%20Frame-150458?style=for-the-badge&logo=pandas&logoColor=white" />
+<img src="https://img.shields.io/badge/Scikit--learn-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" />
 <img src="https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-<img src="https://img.shields.io/badge/ML-Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" />
-<img src="https://img.shields.io/badge/Database-MySQL-005C84?style=for-the-badge&logo=mysql&logoColor=white" />
-<img src="https://img.shields.io/badge/Realtime-Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white" />
+<img src="https://img.shields.io/badge/MySQL-Storage-005C84?style=for-the-badge&logo=mysql&logoColor=white" />
+<img src="https://img.shields.io/badge/Socket.IO-Realtime-010101?style=for-the-badge&logo=socketdotio&logoColor=white" />
 
 </div>
 
 ---
 
-## Overview
+## What This Project Is
 
-**PulseShield** is a full-stack fraud detection application that scores e-commerce transactions in real time and displays prediction activity through a responsive analytics dashboard.
+**PulseShield** is a full-stack transaction fraud detection application. It sends transaction data to a Flask-based prediction service, stores the result through an Express backend, and supports dashboard updates through Socket.IO.
 
-The project is structured as a practical ML-powered web system:
-
-- A **Flask ML service** loads model assets and returns fraud decisions with probability scores.
-- A **Node.js/Express backend** manages authentication, protected transaction routes, analytics, and CSV export.
-- A **MySQL database** stores users and transaction records.
-- **Socket.IO** pushes new transaction events to the dashboard in real time.
-- The frontend uses **HTML, CSS, JavaScript, Bootstrap, and Tailwind CSS**.
+This README documents only what is visible in this repository.
 
 ---
 
@@ -34,41 +29,41 @@ The project is structured as a practical ML-powered web system:
 
 ```mermaid
 flowchart LR
-    U[User] --> F[Frontend Dashboard]
-    F --> API[Express API]
-    API --> AUTH[JWT Auth]
-    API --> DB[(MySQL)]
-    API --> ML[Flask ML Service]
-    ML --> MODEL[Model Assets]
-    API --> WS[Socket.IO Events]
-    WS --> F
+    A[Frontend] --> B[Express API]
+    B --> C[Flask /predict Service]
+    C --> D[Model Assets or Fallback Scoring]
+    B --> E[(MySQL Database)]
+    B --> F[Socket.IO transaction:new]
+    F --> A
 ```
 
 ---
 
-## Features
+## Repository-Backed Features
 
-| Area | Capability |
+| Feature | Evidence in project |
 |---|---|
-| Fraud Prediction | Scores transactions using the Flask ML service with fallback rule-based scoring when model assets are unavailable |
-| Authentication | Provides signup/login flow with JWT-protected transaction routes |
-| Real-Time Dashboard | Emits new transaction events through Socket.IO |
-| Analytics | Shows transaction totals, fraud count, legitimate count, average probability, and recent probability chart data |
-| Storage | Persists user and transaction data in MySQL |
-| Export | Exports transaction history as CSV |
-| Frontend | Provides a responsive browser UI with dashboard interaction |
+| Flask prediction service | `app.py` exposes `/predict` and returns fraud status with probability |
+| Model asset loading | `fraud_model.pkl`, `columns.pkl`, and `encoders.pkl` paths are configured through `ml_assets/` |
+| Fallback scoring | Rule-based scoring runs if model files are unavailable |
+| Express backend | `backend/server.js` starts the API server and serves frontend files |
+| MySQL storage | `backend/config/mysql.js` initializes database tables |
+| Auth routes | `/api/auth/signup` and `/api/auth/login` routes are available |
+| Protected transactions | Transaction routes use auth middleware |
+| Realtime updates | New predictions emit `transaction:new` through Socket.IO |
+| CSV export | Transaction records can be exported as CSV |
 
 ---
 
 ## Tech Stack
 
-| Layer | Tools |
+| Layer | Stack |
 |---|---|
-| ML Service | Python, Flask, Pandas, NumPy, Scikit-learn |
-| Backend API | Node.js, Express.js, Axios |
-| Authentication | JWT, bcryptjs |
-| Realtime | Socket.IO |
+| ML Service | Python, Flask, Flask-CORS, Pandas, NumPy, Scikit-learn, Pickle |
+| Backend | Node.js, Express.js, Axios, CORS, dotenv |
+| Auth | JSON Web Token, bcryptjs |
 | Database | MySQL, mysql2 |
+| Realtime | Socket.IO |
 | Frontend | HTML, CSS, JavaScript, Bootstrap, Tailwind CSS |
 
 ---
@@ -77,14 +72,17 @@ flowchart LR
 
 ```text
 .
-├── app.py                         # Flask ML prediction service
-├── requirements.txt               # Python dependencies
-├── ml_assets/                     # Model, columns, and encoder pickle files
+├── app.py
+├── requirements.txt
+├── ml_assets/
+│   ├── fraud_model.pkl
+│   ├── columns.pkl
+│   └── encoders.pkl
 ├── backend/
-│   ├── server.js                  # Express server and Socket.IO setup
-│   ├── package.json               # Node.js dependencies and scripts
+│   ├── server.js
+│   ├── package.json
 │   ├── config/
-│   │   └── mysql.js               # MySQL connection and table initialization
+│   │   └── mysql.js
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   └── transactionController.js
@@ -104,18 +102,58 @@ flowchart LR
 
 ---
 
-## Prerequisites
+## Prediction Flow
 
-Install these before running the project:
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as Frontend
+    participant API as Express API
+    participant ML as Flask ML Service
+    participant DB as MySQL
+    participant Socket as Socket.IO
 
-- Node.js 16+
-- npm 8+
-- Python 3.8+
-- MySQL Server
+    User->>UI: Submit transaction
+    UI->>API: POST transaction payload
+    API->>ML: Forward features to /predict
+    ML-->>API: Return fraud + probability
+    API->>DB: Save transaction
+    API->>Socket: Emit transaction:new
+    API-->>UI: Return prediction result
+```
 
 ---
 
-## Environment Variables
+## API Routes
+
+| Method | Endpoint | Purpose | Auth Required |
+|---|---|---|---|
+| POST | `/api/auth/signup` | Create user account | No |
+| POST | `/api/auth/login` | Login user | No |
+| POST | `/api/transactions/predict` | Predict and save transaction | Yes |
+| GET | `/api/transactions` | Fetch transactions | Yes |
+| GET | `/api/transactions?fraudOnly=true` | Fetch fraud-only records | Yes |
+| GET | `/api/transactions/stats/summary` | Fetch dashboard stats | Yes |
+| GET | `/api/transactions/export/csv` | Export transaction CSV | Yes |
+| GET | `/health` | Check backend health | No |
+
+---
+
+## Sample Transaction Payload
+
+```json
+{
+  "userId": "USR-2048",
+  "amount": 4999,
+  "location": "Mumbai",
+  "device": "mobile",
+  "time": "2026-04-18T12:00"
+}
+```
+
+---
+
+## Environment Setup
 
 Create `backend/.env`:
 
@@ -133,13 +171,11 @@ JWT_SECRET=replace_with_a_secure_secret
 FLASK_API_URL=http://127.0.0.1:5001/predict
 ```
 
-The backend initializes the required MySQL database and tables during startup.
-
 ---
 
 ## Run Locally
 
-### 1. Start the Flask ML Service
+### 1. Start Flask ML Service
 
 ```bash
 python -m venv venv
@@ -148,13 +184,13 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Flask runs on:
+Service URL:
 
 ```text
 http://127.0.0.1:5001
 ```
 
-### 2. Start the Express Backend
+### 2. Start Express Backend
 
 ```bash
 cd backend
@@ -162,124 +198,36 @@ npm install
 npm run dev
 ```
 
-Express runs on:
+Backend URL:
 
 ```text
 http://localhost:5000
 ```
 
-### 3. Open the App
+### 3. Open Frontend
 
 ```text
 http://localhost:5000
 ```
-
----
-
-## API Reference
-
-| Method | Endpoint | Purpose | Auth |
-|---|---|---|---|
-| POST | `/api/auth/signup` | Create a user account | No |
-| POST | `/api/auth/login` | Login and receive token | No |
-| POST | `/api/transactions/predict` | Score and save a transaction | Yes |
-| GET | `/api/transactions` | Fetch transaction history | Yes |
-| GET | `/api/transactions?fraudOnly=true` | Fetch only fraud-flagged transactions | Yes |
-| GET | `/api/transactions/stats/summary` | Fetch dashboard statistics | Yes |
-| GET | `/api/transactions/export/csv` | Export transactions as CSV | Yes |
-| GET | `/health` | Check backend status | No |
-
----
-
-## Sample Prediction Payload
-
-```json
-{
-  "userId": "USR-2048",
-  "amount": 4999,
-  "location": "Mumbai",
-  "device": "mobile",
-  "time": "2026-04-18T12:00"
-}
-```
-
-Expected response shape from the ML service:
-
-```json
-{
-  "fraud": false,
-  "probability": 0.42
-}
-```
-
----
-
-## ML Scoring Flow
-
-```mermaid
-sequenceDiagram
-    participant UI as Frontend
-    participant API as Express API
-    participant ML as Flask ML Service
-    participant DB as MySQL
-    participant WS as Socket.IO
-
-    UI->>API: Submit transaction
-    API->>ML: Send transaction features
-    ML-->>API: Return fraud result + probability
-    API->>DB: Save transaction
-    API->>WS: Emit transaction:new
-    API-->>UI: Return saved prediction
-```
-
-The Flask service uses trained pickle assets when available:
-
-- `fraud_model.pkl`
-- `columns.pkl`
-- `encoders.pkl`
-
-If model assets are missing or fail to load, the service falls back to rule-based scoring so the application remains testable.
 
 ---
 
 ## Testing Checklist
 
-- [ ] MySQL server is running
-- [ ] Flask service is active on port `5001`
-- [ ] Express backend is active on port `5000`
-- [ ] Signup creates a user
+- [ ] MySQL is running
+- [ ] Flask service is running on port `5001`
+- [ ] Express backend is running on port `5000`
+- [ ] Signup works
 - [ ] Login returns a JWT token
-- [ ] Transaction prediction creates a database record
-- [ ] Dashboard receives live transaction updates
-- [ ] CSV export downloads transaction records
+- [ ] Authenticated transaction prediction works
+- [ ] Prediction result is saved in MySQL
+- [ ] Socket.IO emits new transaction events
+- [ ] CSV export returns transaction data
 
 ---
 
-## Troubleshooting
+## Notes
 
-| Problem | Check |
-|---|---|
-| Backend cannot start | Verify MySQL is running and `.env` credentials are correct |
-| Prediction route fails | Confirm Flask is running on `http://127.0.0.1:5001` |
-| Protected routes fail | Login again and verify the JWT token is being sent |
-| Dashboard does not update | Confirm the backend server and Socket.IO connection are active |
-| Model files missing | Add pickle assets to `ml_assets/` or use fallback scoring for testing |
-
----
-
-## Learning Outcomes
-
-This project demonstrates:
-
-- Integrating ML inference into a web application
-- Separating prediction logic from application logic
-- Designing REST APIs for transaction workflows
-- Using JWT authentication for protected routes
-- Persisting users and transactions in MySQL
-- Building real-time dashboard behavior with Socket.IO
-
----
-
-## License
-
-This repository currently does not define a license. Add one before reusing or distributing the project.
+- If model assets are missing, the app uses fallback rule-based scoring.
+- The backend expects MySQL credentials through `.env`.
+- This repository does not currently define a license.
